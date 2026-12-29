@@ -5,14 +5,15 @@ try {
   const string = { type: 'string' };
   const { values } = parseArgs({ options: {
     upstream: string, port: string, fault: string, method: string,
-    nth: string, ms: string, help: { type: 'boolean', short: 'h' },
+    nth: string, times: string, ms: string, help: { type: 'boolean', short: 'h' },
   } });
   if (values.help || !values.upstream) {
     console.log(`Usage: node cli.js --upstream http://127.0.0.1:8545 [options]
   --port PORT    Listen on 127.0.0.1 (default 9545)
   --fault NAME   ${faults.join(', ')} (default pass)
   --method NAME  Match one exact RPC method
-  --nth N        Inject only on matching request N (default every match)
+  --nth N        Start at match N (one fault unless --times is set)
+  --times N      Affect N consecutive matches (default all without --nth)
   --ms N         Delay or timeout in milliseconds (default 5000)
 
 drop and lose target transaction submissions by default.
@@ -26,6 +27,7 @@ Use only with disposable local nodes. lose forwards real submissions.`);
     const proxy = createProxy({
       upstream: url, method: values.method, fault: values.fault,
       nth: values.nth === undefined ? undefined : Number(values.nth),
+      times: values.times === undefined ? undefined : Number(values.times),
       ms: values.ms === undefined ? undefined : Number(values.ms),
       report: event => console.log(JSON.stringify(event)),
     });
