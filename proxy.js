@@ -4,7 +4,7 @@ export const faults = ['pass', 'drop', 'lose', 'delay', 'rate-limit', 'outage'];
 const submissions = new Set(['eth_sendRawTransaction', 'eth_sendTransaction', 'sendTransaction']);
 
 export function createProxy({
-  upstream, fault = 'pass', method, nth, ms = 5000, report = () => {},
+  upstream, fault = 'pass', method, nth, times, ms = 5000, report = () => {},
 }) {
   const target = new URL(upstream);
   if (target.protocol !== 'http:' || !['127.0.0.1', '[::1]', 'localhost'].includes(target.hostname)
@@ -16,6 +16,11 @@ export function createProxy({
   if (nth !== undefined && (!Number.isSafeInteger(nth) || nth < 1)) {
     throw new Error('nth must be a positive integer');
   }
+  if (times !== undefined && (!Number.isSafeInteger(times) || times < 1)) {
+    throw new Error('times must be a positive integer');
+  }
+  const first = nth ?? 1;
+  const count = times ?? (nth === undefined ? Infinity : 1);
   if (!Number.isInteger(ms) || ms < 1 || ms > 600000) {
     throw new Error('ms must be between 1 and 600000');
   }
@@ -62,7 +67,7 @@ export function createProxy({
     const transactionFault = fault === 'drop' || fault === 'lose';
     const eligible = method ? rpc.method === method : !transactionFault || submissions.has(rpc.method);
     if (eligible) event.match = ++matches;
-    const action = eligible && (nth === undefined || matches === nth) ? fault : 'pass';
+    const action = eligible && matches >= first && matches - first < count ? fault : 'pass';
     event.action = action;
 
     if (action === 'rate-limit') return reply(429, 'Rate limited');
