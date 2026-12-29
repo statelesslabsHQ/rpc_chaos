@@ -2,6 +2,7 @@
   "name": "@statelesslabs/rpc-chaos",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Reproduce ambiguous transaction timeouts and unreliable HTTP RPCs locally for EVM and Solana apps.",
   "type": "module",
   "engines": { "node": ">=22" },
